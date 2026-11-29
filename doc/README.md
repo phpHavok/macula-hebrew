@@ -14,6 +14,7 @@ The primary linguistic reference is [`MACULA Hebrew Treebank for Open Scriptures
 | [morphology.md](morphology.md) | OSHB morphology codes and how they expand into the `pos`/`type`/`stem`/… attributes |
 | [semantics.md](semantics.md) | Glosses, SDBH senses and domains, `SenseNumber`, LXX alignment, `Frame`, `Ref`, `SubjRef` |
 | [lowfat.md](lowfat.md) | `WLC/lowfat`: how nodes are flattened into `<wg>`/`<w>`, attribute renames, roles |
+| [json.md](json.md) | `WLC/json`: per-chapter JSON with a JSON Schema, words in text order, and resolved references |
 | [tsv.md](tsv.md) | `WLC/tsv/macula-hebrew.tsv`: columns, generation, Git LFS |
 | [tei.md](tei.md) | `WLC/tei`: the plain-text TEI edition built from Tanach.us |
 | [sources.md](sources.md) | Each directory in `sources/` and `mappings/`: what it is, its format, and its license |
@@ -41,7 +42,7 @@ The figures below were counted from the current `WLC/nodes`.
  OpenScriptures OSHB ──────┤  (historical merge,
    (lemma + morph)         │   done by Clear)
  GrovesCenter WHS trees ───┤                     ┌──► WLC/nodes/*.xml ──┬─ lowfat-transform (Saxon/XQuery) ─► WLC/lowfat/*-lowfat.xml
- Clear annotations ────────┤                     │   nested <Node>,    │
+ Clear annotations ────────┤                     │   nested <Node>,    ├─ json-transform (Python/lxml) ────► WLC/json/*.json
    (Greek, Sense, Frame,   ├─────────────────────┘   leaf <m>          └─ BaseX hebrew-nodes-to-tsv.xq ───► WLC/tsv/macula-hebrew.tsv
     Ref, SubjRef)          │                         ▲                                                        │
  MARBLE/SDBH domains ──────┤                         │ apply-sil-glosses, nodes-format,                       ▼
@@ -51,6 +52,7 @@ The figures below were counted from the current `WLC/nodes`.
 
 * **`WLC/nodes` is the source of truth.** It holds one verse-based syntax tree per `<Sentence>`. Every leaf is an OSHB morpheme `<m>`, and annotations are attached to the leaf `<Node>`s and the `<m>`s.
 * **`WLC/lowfat`** has the same data restructured for querying and display. Phrases become `<wg>` (word group), clause functions become `role` attributes, and attribute names are lower-cased.
+* **`WLC/json`** has the nodes data as typed JSON with a JSON Schema. Each verse has its words in text order plus its tree, and `Frame`/`Ref`/`SubjRef` are resolved to word ids.
 * **`WLC/tsv`** has one row per morpheme with no tree structure.
 * **`WLC/tei`** is a plain reading text, one file per book. Its words and morphemes come from the TSV, keyed to MACULA ids. Its book, chapter, and verse structure and its setumah/petuchah paragraph markers come from Tanach.us.
 

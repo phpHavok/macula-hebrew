@@ -19,14 +19,17 @@ cd pipelines/lowfat-transform && poetry install && poetry run python main.py WLC
 # 5. regenerate TSV (needs BaseX; run from repo root)
 basex -O xinclude=true -i WLC/nodes/macula-hebrew.xml -o WLC/tsv/macula-hebrew.tsv WLC/tsv/hebrew-nodes-to-tsv.xq
 
-# 6. (optional) regenerate TEI, which reads the TSV
+# 6. regenerate JSON
+cd pipelines/json-transform && poetry install && poetry run python main.py WLC
+
+# 7. (optional) regenerate TEI, which reads the TSV
 cd pipelines/tei-transform && poetry install && poetry run python main.py
 
-# 7. test
+# 8. test
 cd test && poetry install && poetry run pytest
 ```
 
-By convention the node change and the regenerated derived files go in **separate commits**, for example "Apply corrected glosses to nodes" followed by "Regenerate Lowfat and TSV".
+By convention the node change and the regenerated derived files go in **separate commits**, for example "Apply corrected glosses to nodes" followed by "Regenerate Lowfat, TSV, and JSON".
 
 ## `nodes-format`
 
@@ -35,6 +38,10 @@ By convention the node change and the regenerated derived files go in **separate
 ## `lowfat-transform`
 
 For each chapter file in nodes (skipping `macula-hebrew.xml`), `lowfat-transform` runs `mappings/lowfat-macula-hebrew.xquery` with Saxon to produce `WLC/lowfat/<name>-lowfat.xml`. It then serializes the result again so the formatting is consistent, and restores the newlines between the two `xml-stylesheet` PIs. See [lowfat.md](lowfat.md).
+
+## `json-transform`
+
+`json-transform` writes `WLC/json/<name>.json` for each nodes chapter file, using lxml, with no Saxon. It runs in two passes. First it indexes every terminal in the corpus by `morphId`, because `Frame`/`Ref`/`SubjRef` hold `morphId`s that can point into other chapters. Then it writes the chapters, resolving those references to `xml:id`s. A second argument limits which chapters are written (`main.py WLC '08-Rut-*'`), but the index always covers the whole corpus. The pipeline fails on a reference it can't resolve, an unparsable `Frame`, or a duplicate `morphId`. The schema, `WLC/json/macula-hebrew.schema.json`, is maintained by hand next to the output. See [json.md](json.md).
 
 ## `apply-sil-glosses`
 
@@ -64,7 +71,7 @@ poetry run pytest test_nodes.py::test_file_is_nfc  # one test
 poetry run pytest -k "Rut-001"                     # one chapter across parametrized tests
 ```
 
-`test/__init__.py` provides `__nodes_files__`, `__lowfat_files__`, `__tsv_files__`, `__macula_hebrew_tsv_rows__`, and `run_xpath_for_file()`. It loads the TSV when it is imported, so a Git LFS pointer in place of the TSV breaks collection for every test. `__tei_files__` points at a non-existent `../WLC/Nestle1904/tei/`, left over from the Greek repository, and nothing uses it.
+`test/__init__.py` provides `__nodes_files__`, `__lowfat_files__`, `__json_files__` (and `json_schema_path`), `__tsv_files__`, `__macula_hebrew_tsv_rows__`, and `run_xpath_for_file()`. It loads the TSV when it is imported, so a Git LFS pointer in place of the TSV breaks collection for every test. `__tei_files__` points at a non-existent `../WLC/Nestle1904/tei/`, left over from the Greek repository, and nothing uses it.
 
 CI (`.github/workflows/pr.yml`) runs the full suite with Python 3.10 and Poetry 1.4.2, with `lfs: true`, on every push and PR to `main`.
 
@@ -73,6 +80,8 @@ CI (`.github/workflows/pr.yml`) runs the full suite with Python 3.10 and Poetry 
 | Tool | Needed for |
 |---|---|
 | Poetry | every pipeline and the tests |
+| lxml (installed by Poetry) | json-transform, tei-transform, the tests |
+| `jsonschema` (installed by Poetry) | the tests (`test_json.py`) |
 | Saxon HE (`saxonche`, installed by Poetry) | nodes-format, lowfat-transform |
 | BaseX | TSV generation |
 | Git LFS | the real `macula-hebrew.tsv` |
