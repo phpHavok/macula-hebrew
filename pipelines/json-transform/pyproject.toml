@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "json-transform"
+version = "0.0.1"
+description = "Pipeline to transform Nodes trees into JSON"
+authors = ["Biblica's Bible Technology Team"]
+license = "MIT"
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.10"
+lxml = ">=5.1.0"
+
+[tool.poetry.group.dev.dependencies]
+black = "^23.9.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

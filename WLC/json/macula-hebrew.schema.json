@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Clear-Bible/macula-hebrew/main/WLC/json/macula-hebrew.schema.json",
+  "title": "MACULA Hebrew chapter",
+  "description": "One chapter of MACULA Hebrew (WLC), generated from WLC/nodes by pipelines/json-transform. See doc/json.md. Optional properties are omitted when the source has no value; they are never null.",
+  "type": "object",
+  "required": ["id", "book", "bookNumber", "chapter", "verses"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Chapter reference, `BOOK C`.",
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3} [0-9]+$",
+      "examples": ["RUT 1"]
+    },
+    "book": {
+      "description": "USFM book code.",
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3}$"
+    },
+    "bookNumber": {
+      "description": "Book number in English Protestant OT order (Genesis = 1, Malachi = 39), the `NN` of the file name.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 39
+    },
+    "chapter": { "type": "integer", "minimum": 1 },
+    "verses": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/verse" }
+    }
+  },
+  "$defs": {
+    "wordId": {
+      "description": "Morpheme id: `o` + BBCCCVVVWWWP. Subsumed definite articles (no surface text) add a trailing `ה`. Sorting ids as strings gives text order.",
+      "type": "string",
+      "pattern": "^o[0-9]{12}ה?$",
+      "examples": ["o080010010011", "o010010050031ה"]
+    },
+    "wordIdList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/wordId" }
+    },
+    "domainCodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^([0-9]{3})+$" }
+    },
+    "verse": {
+      "type": "object",
+      "required": ["id", "verse", "text", "words", "tree"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Verse reference, `BOOK C:V`.",
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3} [0-9]+:[0-9]+$"
+        },
+        "verse": { "type": "integer", "minimum": 1 },
+        "edited": {
+          "description": "Name of the person who hand-edited this verse's tree (nodes `Sentence/@Edited`).",
+          "type": "string"
+        },
+        "text": {
+          "description": "Plain verse text: each word's `text` + `after`, in text order. Same as the lowfat `<p>`.",
+          "type": "string"
+        },
+        "words": {
+          "description": "Every morpheme of the verse, in text order (sorted by `id`).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/word" }
+        },
+        "tree": {
+          "description": "The verse's syntax tree. Its root has `cat` = `S`.",
+          "$ref": "#/$defs/node"
+        }
+      }
+    },
+    "word": {
+      "description": "One OSHB morpheme (nodes `<m>`) merged with the attributes of its terminal `Node`. For a compound, every member carries the terminal's attributes, as in lowfat and TSV.",
+      "type": "object",
+      "required": [
+        "id", "ref", "text", "unicode", "lang", "class", "lemma",
+        "strongNumberX", "morph", "pos", "gloss", "morphId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/wordId" },
+        "ref": {
+          "description": "Written-word reference `BOOK C:V!W`. Prefixes and suffixes share the ref of the word they are written with.",
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3} [0-9]+:[0-9]+![0-9]+$"
+        },
+        "text": {
+          "description": "Surface form of this morpheme (pointed and accented). Empty for subsumed articles.",
+          "type": "string"
+        },
+        "after": {
+          "description": "Text that follows this morpheme in running text: space, maqaf, sof pasuq, paragraph marker. Omitted when the next morpheme continues the same written word.",
+          "type": "string",
+          "enum": ["", " ", "־", "׀", "׃", "׃ס", "׃פ", "ס", "פ"]
+        },
+        "unicode": {
+          "description": "Surface form of the whole terminal (nodes `Node/@Unicode`). Unlike `text`, it can include a trailing maqaf, and for a compound it spans every member.",
+          "type": "string"
+        },
+        "lang": {
+          "description": "`H` Hebrew, `A` Aramaic.",
+          "enum": ["H", "A"]
+        },
+        "class": {
+          "description": "Word-level syntactic category (terminal `Node/@Cat`). It can differ from `pos`.",
+          "$ref": "#/$defs/wordCat"
+        },
+        "lemma": {
+          "description": "Pointed lemma of this morpheme (OSHB). NFC, without CGJ.",
+          "type": "string"
+        },
+        "strongNumberX": {
+          "description": "Clear's extended Strong's number.",
+          "type": "string",
+          "examples": ["0871a", "2050b"]
+        },
+        "oshbStrongs": {
+          "description": "OSHB lemma number for this morpheme.",
+          "type": "string",
+          "examples": ["1254a", "c", "b"]
+        },
+        "morph": {
+          "description": "OSHB morphology code for this morpheme, without the H/A language prefix.",
+          "type": "string",
+          "examples": ["Vqp3ms", "Ncfsa", "C"]
+        },
+        "pos": {
+          "enum": ["adjective", "adverb", "conjunction", "noun", "particle", "preposition", "pronoun", "suffix", "verb"]
+        },
+        "type": {
+          "enum": [
+            "adjective", "affirmation", "cardinal number", "cohortative", "common",
+            "definite article", "demonstrative", "direct object marker", "directional he",
+            "exhortation", "gentilic", "imperative", "indefinite", "infinitive absolute",
+            "infinitive construct", "interjection", "interrogative", "jussive", "negative",
+            "ordinal number", "paragogic he", "paragogic nun", "participle active",
+            "participle passive", "personal", "pronominal", "proper", "qatal", "relative",
+            "unknown: x", "wayyiqtol", "weqatal", "yiqtol"
+          ]
+        },
+        "stem": {
+          "enum": [
+            "aphel", "haphel", "hiphil", "hishtaphel", "hithpaal", "hithpael", "hithpalpel",
+            "hithpeel", "hithpolel", "hophal", "ithpaal", "ithpeel", "ithpoel", "niphal",
+            "nithpael", "pael", "palel", "peal", "pealal", "peil", "piel", "pilel", "pilpel",
+            "poal", "poel", "polal", "polel", "polpal", "pual", "pulal", "qal", "qal passive",
+            "saphel", "shaphel", "unknown: c", "unknown: u", "unknown: v", "unknown: z"
+          ]
+        },
+        "person": { "enum": ["first", "second", "third", "unknown: x"] },
+        "gender": { "enum": ["both", "common", "feminine", "masculine", "unknown: x"] },
+        "number": { "enum": ["dual", "plural", "singular", "unknown: x"] },
+        "state": { "enum": ["absolute", "construct", "determined"] },
+        "gloss": {
+          "description": "Contextual English gloss (SIL mapping). Multi-word glosses are dot-joined, for example `he.created`.",
+          "type": "string"
+        },
+        "english": { "description": "Contextual English gloss (Cherith).", "type": "string" },
+        "mandarin": { "description": "Contextual Chinese gloss (Cherith).", "type": "string" },
+        "transliteration": { "type": "string" },
+        "greek": {
+          "description": "Aligned LXX Greek word form. Not checked by hand. Omitted when there is no alignment.",
+          "type": "string"
+        },
+        "greekStrong": {
+          "description": "Strong's number(s) of the aligned Greek. Usually one; `|`-separated source values are split. Omitted when the source value is empty or `0`.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[0-9]+$" }
+        },
+        "senseNumber": {
+          "description": "Clustered token-level sense index. Not checked by hand.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "sdbh": {
+          "description": "SDBH (MARBLE) entry+sense id(s).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[0-9]{15}$" }
+        },
+        "lexDomains": { "description": "SDBH lexical domain codes.", "$ref": "#/$defs/domainCodes" },
+        "coreDomains": { "description": "SDBH core domain codes.", "$ref": "#/$defs/domainCodes" },
+        "contextualDomains": { "description": "SDBH contextual domain codes.", "$ref": "#/$defs/domainCodes" },
+        "frame": {
+          "description": "Predicate-argument roles on verbs (nodes `Frame`). Partially checked. A role can repeat. `words` is empty for an empty slot (`A0:;`).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["role", "words"],
+            "additionalProperties": false,
+            "properties": {
+              "role": { "enum": ["A0", "A1", "A2", "AA"] },
+              "words": { "type": "array", "items": { "$ref": "#/$defs/wordId" } }
+            }
+          }
+        },
+        "participantRef": {
+          "description": "Antecedent(s) of a pronoun or pronominal suffix (nodes `Ref`). Checked by hand. May point into other verses.",
+          "$ref": "#/$defs/wordIdList"
+        },
+        "subjRef": {
+          "description": "Implied subject(s) of a verb (nodes `SubjRef`). Checked by hand. May point into other verses.",
+          "$ref": "#/$defs/wordIdList"
+        },
+        "vocative": { "description": "Present (true) on nouns used as a vocative.", "const": true },
+        "compound": {
+          "description": "Present on each member of a compound word (nodes `<c>`, mostly multi-word proper names). Holds the compound's own attributes.",
+          "type": "object",
+          "required": ["words"],
+          "additionalProperties": false,
+          "properties": {
+            "words": { "$ref": "#/$defs/wordIdList" },
+            "lemma": { "type": "string" },
+            "oshbStrongs": { "type": "string" },
+            "gloss": { "type": "string" },
+            "english": { "type": "string" },
+            "mandarin": { "type": "string" },
+            "sdbh": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "pattern": "^[0-9]{15}$" }
+            },
+            "lexDomains": { "$ref": "#/$defs/domainCodes" },
+            "coreDomains": { "$ref": "#/$defs/domainCodes" },
+            "contextualDomains": { "$ref": "#/$defs/domainCodes" }
+          }
+        },
+        "morphId": {
+          "description": "The terminal's id in the nodes `morphId` numbering. It usually equals `id` without the `o`, but shifts around subsumed articles. Nodes `Frame`/`Ref`/`SubjRef` use this numbering; here they are resolved to word ids.",
+          "type": "string",
+          "pattern": "^[0-9]{12}$"
+        },
+        "nodeId": { "description": "The terminal node's `nodeId`.", "type": "string", "pattern": "^[0-9]{16}$" }
+      }
+    },
+    "wordCat": {
+      "enum": ["adj", "adv", "art", "cj", "ij", "noun", "num", "om", "prep", "pron", "ptcl", "rel", "verb", "x"]
+    },
+    "node": {
+      "description": "A syntax tree node: a phrase or clause (`children`) or a terminal (`words`). Children are in tree order, which is not always text order.",
+      "oneOf": [
+        { "$ref": "#/$defs/phraseNode" },
+        { "$ref": "#/$defs/terminalNode" }
+      ]
+    },
+    "phraseNode": {
+      "type": "object",
+      "required": ["cat", "head", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "cat": {
+          "description": "Phrase category (lower case), clause function (S, O, O2, P, V, PP, ADV), CL (clause), or S (verse root). See doc/syntax.md.",
+          "enum": [
+            "S", "CL", "ADV", "O", "O2", "P", "PP", "V",
+            "adjp", "advp", "cjp", "ijp", "np", "nump", "omp", "pp", "ptcl", "rel", "relp", "vp"
+          ]
+        },
+        "rule": { "description": "Grammar rule that built this node, for example `PrepNp`, `V-S-O`.", "type": "string" },
+        "head": { "description": "0-based index of the head child in `children`.", "type": "integer", "minimum": 0 },
+        "nodeId": { "type": "string", "pattern": "^[0-9]{16}$" },
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "terminalNode": {
+      "type": "object",
+      "required": ["cat", "words"],
+      "additionalProperties": false,
+      "properties": {
+        "cat": { "$ref": "#/$defs/wordCat" },
+        "nodeId": { "type": "string", "pattern": "^[0-9]{16}$" },
+        "words": {
+          "description": "Id(s) of the word(s) of this terminal: one, or several for a compound.",
+          "$ref": "#/$defs/wordIdList"
+        }
+      }
+    }
+  }
+}

@@ -949,6 +949,12 @@ __lowfat_files__ = list(
 nodes_path = "../WLC/nodes/"
 __nodes_files__ = list(map(lambda x: nodes_path + x, desired_filenames))
 
+json_path = "../WLC/json/"
+__json_files__ = list(
+    map(lambda x: json_path + x.replace(".xml", ".json"), desired_filenames)
+)
+json_schema_path = json_path + "macula-hebrew.schema.json"
+
 tei_path = "../WLC/Nestle1904/tei/"
 __tei_files__ = list(map(lambda x: tei_path + x, desired_filenames))
 
