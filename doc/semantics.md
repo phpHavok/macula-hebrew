@@ -50,7 +50,7 @@ It has never been checked by hand.
 
 ## `Frame`: semantic roles
 
-These are PropBank-inspired predicate-argument annotations, placed on verbs. The value is a list of `ROLE:ids;` groups, and each group lists one or more **unprefixed** 12-digit morpheme ids:
+These are PropBank-inspired predicate-argument annotations, placed on verbs. The value is a list of `ROLE:ids;` groups, and each group lists one or more 12-digit ids in the terminal **`morphId`** numbering, which is not always `xml:id` without the `o` (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)):
 
 ```
 Frame="A0:010010010031; A1:010010010052;010010010072;"
@@ -72,7 +72,7 @@ Each id points at a morpheme inside the argument phrase, typically its nominal h
 * **`Ref`** (lowfat/TSV `participantref`) is set on pronouns and pronominal suffixes. Its value is the morpheme id of the nearest **nominal antecedent**. In Gen 1:27, "his" (`010010270053`) gets `Ref="010010270021"` (God). When the antecedent is a group, several space-separated ids are given (8,554 cases), for example `Ref="010020010022 010020010033"`.
 * **`SubjRef`** is set on verbs whose subject is implied rather than explicit. Its value is the morpheme id of the implied subject. In Gen 1:5, וַיִּקְרָא "he called" (`010010050061`) gets `SubjRef="010010050021"` (God).
 
-Both use **unprefixed** ids. Add `o` to join them with `xml:id`. The PDF shows the ids in `{…}` braces, but the current data has no braces.
+Both use ids in the terminal **`morphId`** numbering, which is not always `xml:id` without the `o` (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)). Adding `o` gives the right `xml:id` for most of them, but not near subsumed articles. `WLC/json` has them already resolved. The PDF shows the ids in `{…}` braces, but the current data has no braces.
 
 ## Related data that is not in the trees
 

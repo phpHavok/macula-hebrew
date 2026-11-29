@@ -47,7 +47,7 @@ Prefixes, suffixes, and the word they attach to are **separate terminals**. Pref
 | Attribute | Coverage | Meaning |
 |---|---|---|
 | `n` | 474,205 | `o`-prefixed morpheme id. It is absent when the terminal wraps a `<c>`. |
-| `morphId` | 475,037 | Unprefixed morpheme id. |
+| `morphId` | 475,037 | Terminal id. Usually the `<m>` id without `o`, but shifted around subsumed articles (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)). `Frame`/`Ref`/`SubjRef` point at these. |
 | `Cat` | 475,037 | Word-level syntactic category. See [syntax.md](syntax.md#word-level-categories-terminal-cat). It can differ from the OSHB `pos` on the `<m>`. |
 | `Unicode` | 475,037 | Surface form, the same as the `<m>` text. |
 | `nodeId` | 474,993 | |

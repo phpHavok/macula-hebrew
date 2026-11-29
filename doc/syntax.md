@@ -128,7 +128,7 @@ The PDF notes that phrase-level modifier rules were at first just descriptive na
 | PDF says | Data has |
 |---|---|
 | `nodeId` is 15 digits `BBCCCVVVWWWSSSL` | 16 digits, with the morpheme part digit added (see [identifiers.md](identifiers.md#nodeid-all-nodes)) |
-| `n` "identical to morphId" | `n` is `o` + `morphId` |
+| `n` "identical to morphId" | `n` is the `<m>` `xml:id`. It equals `o` + `morphId` except around subsumed articles (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)). |
 | Conjunction label `conj`, interjection `intj` | `cj`, `ij` |
 | Seven phrase categories | `nump` also occurs, plus the vestigial `cjp`/`omp` (and a handful of `ptcl`/`rel` non-terminals) |
 | `OC` function | not present |

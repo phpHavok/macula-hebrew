@@ -68,7 +68,7 @@ Observed `wg/@role` values: pp 51,699 · s 18,733 · o 18,146 · p 8,164 · adv 
 ## Known quirks
 
 * **`ClCl` flattening.** This loses some clause-complex grouping that nodes still has.
-* **`frame`, `subjref`, `participantref` ids.** These hold *unprefixed* ids. Add `o` to match `xml:id`.
+* **`frame`, `subjref`, `participantref` ids.** These hold the raw nodes values, which are `morphId`s. Adding `o` matches `xml:id` except around subsumed articles (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)).
 * **Leftover Greek code.** Punctuation splitting into `<pc>` exists in the query for Greek-style punctuation, but it never fires for Hebrew. Hebrew punctuation (maqaf, sof pasuq) stays in `after`.
 * **Ryder's notes.** The query has a large set of rule-family lists with notes from an earlier contributor (`Ryder:`). Most of the lists are currently unused (see the header comment). They are kept as documentation of the rule inventory.
 

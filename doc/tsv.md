@@ -51,9 +51,9 @@ The columns are built with the same attribute mapping as lowfat (see [lowfat.md]
 | 27 | `coredomain` | `m/@CoreDomain` | |
 | 28 | `sdbh` | `m/@SDBH` | |
 | 29 | `extends` | — | Never filled in. A placeholder carried over from the MACULA Greek schema. |
-| 30 | `frame` | `Node/@Frame` | Unprefixed ids |
-| 31 | `subjref` | `Node/@SubjRef` | Unprefixed ids |
-| 32 | `participantref` | `Node/@Ref` | Unprefixed ids |
+| 30 | `frame` | `Node/@Frame` | `morphId`s (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)) |
+| 31 | `subjref` | `Node/@SubjRef` | `morphId`s (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)) |
+| 32 | `participantref` | `Node/@Ref` | `morphId`s (see [identifiers.md](identifiers.md#morphid-is-a-separate-numbering)) |
 
 The meanings of the values are in [morphology.md](morphology.md) and [semantics.md](semantics.md).
 

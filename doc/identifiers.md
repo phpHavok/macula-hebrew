@@ -18,9 +18,16 @@ Example: `o010010010021` is Genesis 1:1, word 2, part 1 (בָּרָא).
 
 Where each form appears:
 
-* `<Node n="o010010010021" morphId="010010010021">` on a terminal node. In current data `n` carries the `o` prefix and `morphId` does not. `n` is absent on 832 terminals: the ones whose children are wrapped in a `<c>` (see [nodes.md](nodes.md#c--compound-word)).
+* `<Node n="o010010010021" morphId="010010010021">` on a terminal node. `n` always equals the `xml:id` of the terminal's `<m>`. `morphId` usually equals it without the `o`, but not always (see below). `n` is absent on 832 terminals: the ones whose children are wrapped in a `<c>` (see [nodes.md](nodes.md#c--compound-word)).
 * `<m xml:id="o010010010021">` in nodes, lowfat, TEI, and the TSV `xml:id` column.
-* The ids inside `Frame`, `Ref`, and `SubjRef` values use the **unprefixed** 12-digit form (see [semantics.md](semantics.md)).
+* The ids inside `Frame`, `Ref`, and `SubjRef` values are 12-digit **`morphId`s**, not `xml:id`s (see below and [semantics.md](semantics.md)).
+* `WLC/json` resolves those references to `xml:id`s (see [json.md](json.md#references)).
+
+### `morphId` is a separate numbering
+
+`morphId` numbers terminals, and `xml:id` numbers morphemes. The two differ around subsumed definite articles, the 6,435 `<m>`s with no text whose `xml:id` ends in `ה`. The article takes its own `morphId`, so the following terminals in that word are shifted by one. In Gen 1:5 לָאוֹר, the `xml:id`s are `o010010050031` (ל), `o010010050031ה` (article), and `o010010050032` (אוֹר), and the `morphId`s are `…031`, `…032`, and `…033`. 21,514 terminals have a `morphId` that is not their first `<m>`'s `xml:id` without the `o`.
+
+`Frame`, `Ref`, and `SubjRef` use `morphId`s. 5,550 of their 217,770 ids resolve incorrectly if you just add `o`: 3,841 point at no morpheme, and 1,709 point at the wrong one. To resolve them, look the value up among terminal `morphId`s instead. Lowfat and TSV copy the raw values.
 
 The PDF says `n` "keeps track of the original word order even in such circumstances". It means cases where a word had to be moved in the tree to keep a phrase or clause contiguous. Tree order is therefore **not** always text order. To reconstruct text order, sort by morpheme id, which is what the lowfat and TSV queries do (`order by $m/@xml:id`).
 
